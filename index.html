@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Admin Portal | Case Law Manager</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #F4EFE9;
+            font-family: 'Inter', sans-serif;
+            color: #1E2A32;
+            line-height: 1.5;
+        }
+        .admin-header {
+            background: #0A2F3A;
+            color: white;
+            border-bottom: 3px solid #D4AF37;
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .logo h1 { font-size: 1.5rem; font-weight: 700; }
+        .logo p { font-size: 0.75rem; opacity: 0.8; }
+        .btn-outline {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid #D4AF37;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            text-decoration: none;
+        }
+        .btn-outline:hover { background: #D4AF37; color: #0A2F3A; }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .repo-info {
+            background: #e8e0d5;
+            border-radius: 20px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .token-status {
+            background: #2c4a5e;
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 30px;
+            font-size: 0.75rem;
+        }
+        .btn-primary {
+            background: #0A2F3A;
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 40px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .btn-primary:hover { background: #1a4a5a; }
+        .btn-warning {
+            background: #D4AF37;
+            color: #0A2F3A;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .btn-danger {
+            background: #8B3A3A;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+            cursor: pointer;
+        }
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border: 1px solid #e0d6c8;
+        }
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+        .form-group label {
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.4rem;
+            color: #0A2F3A;
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 14px;
+            font-family: inherit;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .cases-list {
+            margin-top: 1rem;
+        }
+        .case-item {
+            background: #f8f4ef;
+            border: 1px solid #e0d6c8;
+            border-radius: 16px;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .case-info {
+            flex: 1;
+        }
+        .case-citation {
+            font-family: monospace;
+            font-weight: 700;
+            color: #0A2F3A;
+        }
+        .case-report {
+            font-size: 0.7rem;
+            background: #e0d6c8;
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            margin-left: 0.5rem;
+        }
+        .case-title {
+            font-size: 0.85rem;
+            color: #4A627A;
+            margin-top: 0.2rem;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+        .action-buttons button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 0.3rem;
+        }
+        .edit-btn { color: #D4AF37; }
+        .delete-btn { color: #8B3A3A; }
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #7e8aa8;
+        }
+        .alert {
+            background: #e8f0e8;
+            padding: 0.75rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            color: #2c5a2c;
+        }
+        .alert-error {
+            background: #f8e0e0;
+            color: #8B3A3A;
+        }
+        hr {
+            margin: 1.5rem 0;
+            border-color: #e0d6c8;
+        }
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            background: #0A2F3A;
+            color: white;
+            font-size: 0.75rem;
+            border-top: 3px solid #D4AF37;
+        }
+        @media (max-width: 700px) {
+            .form-row { grid-template-columns: 1fr; }
+            .container { padding: 1rem; }
+        }
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #fff;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<header class="admin-header">
+    <div class="header-container">
+        <div class="logo">
+            <h1><i class="fas fa-crown"></i> Case Law Admin Portal</h1>
+            <p>Manage cases by citation & law report | Syncs with live library</p>
+        </div>
+        <a href="https://www.ldclionhunter.com/Fullcases.html" target="_blank" class="btn-outline"><i class="fas fa-external-link-alt"></i> View Live Library</a>
+    </div>
+</header>
+
+<div class="container">
+    <div class="repo-info">
+        <div>
+            <i class="fab fa-github"></i> <strong>GitHub Repository:</strong> hunter9201/I
+            <div style="font-size:0.7rem; margin-top:4px;">JSON: cases.json | PDF folder: cases_pdfs/</div>
+        </div>
+        <div>
+            <span id="tokenStatusBadge" class="token-status">⚠️ No Token</span>
+            <button id="setTokenBtn" class="btn-primary" style="margin-left:0.5rem; padding:0.3rem 1rem;">Set Token</button>
+            <button id="refreshDataBtn" class="btn-warning" style="margin-left:0.5rem;"><i class="fas fa-sync-alt"></i> Sync</button>
+        </div>
+    </div>
+
+    <!-- Add/Edit Case Form -->
+    <div class="card">
+        <h2 style="margin-bottom: 1rem;"><i class="fas fa-plus-circle"></i> <span id="formTitle">Add New Case</span></h2>
+        <div id="formAlert"></div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>📜 Case Citation <span style="color:#8B3A3A;">*</span></label>
+                <input type="text" id="citationInput" placeholder="e.g., Donoghue v. Stevenson [1932] AC 562">
+            </div>
+            <div class="form-group">
+                <label>📚 Law Report <span style="color:#8B3A3A;">*</span></label>
+                <select id="reportSelect">
+                    <option value="All England Law Reports">All England Law Reports (All ER)</option>
+                    <option value="Weekly Law Reports">Weekly Law Reports (WLR)</option>
+                    <option value="Supreme Court Reports">Supreme Court Reports (SCR)</option>
+                    <option value="Family Law Reports">Family Law Reports (FLR)</option>
+                    <option value="Criminal Appeal Reports">Criminal Appeal Reports (Cr App R)</option>
+                    <option value="Lloyd's Law Reports">Lloyd's Law Reports (Lloyd's Rep)</option>
+                    <option value="Butterworths">Butterworths</option>
+                    <option value="Other">Other (specify)</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-group" id="customReportGroup" style="display: none;">
+            <label>Custom Law Report Name</label>
+            <input type="text" id="customReportInput" placeholder="e.g., Irish Reports, South African Law Reports">
+        </div>
+        <div class="form-group">
+            <label>📌 Case Name / Title</label>
+            <input type="text" id="titleInput" placeholder="Full case name (e.g., R v. Oakes)">
+        </div>
+        <div class="form-group">
+            <label>📄 Summary / Headnotes</label>
+            <textarea id="descInput" rows="2" placeholder="Key legal principles, facts, holding..."></textarea>
+        </div>
+        <div class="form-group">
+            <label>📁 PDF File (upload)</label>
+            <input type="file" id="pdfFileInput" accept=".pdf">
+            <small style="color:#5b6e8c;">For new case: upload PDF. For editing: leave empty to keep existing file.</small>
+        </div>
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+            <button id="saveCaseBtn" class="btn-primary"><i class="fas fa-save"></i> Save Case</button>
+            <button id="cancelEditBtn" class="btn-warning" style="display: none;">Cancel Edit</button>
+        </div>
+    </div>
+
+    <!-- Existing Cases List -->
+    <div class="card">
+        <h2 style="margin-bottom: 1rem;"><i class="fas fa-database"></i> Existing Cases in Library</h2>
+        <div id="casesListContainer">
+            <div class="empty-state"><i class="fas fa-spinner fa-pulse"></i> Loading cases...</div>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <i class="fas fa-shield-alt"></i> All changes are committed directly to the GitHub repository. The live site updates automatically.
+</footer>
+
+<!-- Token Modal -->
+<div id="tokenModal" style="display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:1000; align-items:center; justify-content:center;">
+    <div style="background:white; border-radius:24px; max-width:450px; width:90%; padding:1.8rem;">
+        <h3><i class="fab fa-github"></i> GitHub Personal Access Token</h3>
+        <p style="font-size:0.85rem; margin:0.8rem 0;">Requires <strong>repo</strong> scope (classic token). Stored locally.</p>
+        <input type="password" id="tokenInput" placeholder="github_pat_xxx..." style="width:100%; padding:0.7rem; border:1px solid #ccc; border-radius:12px;">
+        <div style="display:flex; gap:0.8rem; margin-top:1.2rem;">
+            <button id="saveTokenConfirm" class="btn-primary">Save Token</button>
+            <button id="closeTokenModal" class="btn-warning">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ===================== CONFIGURATION =====================
+    const REPO_OWNER = "hunter9201";
+    const REPO_NAME = "I";
+    const BRANCH = "main";
+    const JSON_PATH = "cases.json";
+    const PDF_FOLDER = "cases_pdfs/";
+
+    let githubToken = localStorage.getItem("case_gh_token") || "";
+    let allCases = [];           // each case: { id, citation, title, lawReport, description, pdfFile, addedDate, customReport? }
+    let editingId = null;
+    let currentPdfFile = null;
+
+    // Helper: GitHub API with token
+    function ghHeaders() {
+        const headers = { "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+        if (githubToken) headers["Authorization"] = "Bearer " + githubToken;
+        return headers;
+    }
+
+    async function ghGetContents(path) {
+        const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${encodeURIComponent(path)}?ref=${BRANCH}`;
+        const res = await fetch(url, { headers: ghHeaders() });
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error(`GET ${path} failed: ${res.status}`);
+        return await res.json();
+    }
+
+    async function ghPutContents(path, contentBase64, message, sha = null) {
+        const url = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/${encodeURIComponent(path)}`;
+        const body = { message, content: contentBase64, branch: BRANCH };
+        if (sha) body.sha = sha;
+        const res = await fetch(url, { method: "PUT", headers: { ...ghHeaders(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        if (!res.ok) throw new Error(`PUT ${path} failed: ${res.status}`);
+        return res.json();
+    }
+
+    async function uploadPDF(file, filename) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = async () => {
+                try {
+                    const binary = reader.result;
+                    const base64 = btoa(new Uint8Array(binary).reduce((data, byte) => data + String.fromCharCode(byte), ''));
+                    let sha = null;
+                    try { const existing = await ghGetContents(PDF_FOLDER + filename); if (existing && existing.sha) sha = existing.sha; } catch(e) {}
+                    await ghPutContents(PDF_FOLDER + filename, base64, `Upload case PDF: ${filename}`, sha);
+                    resolve();
+                } catch (e) { reject(e); }
+            };
+            reader.onerror = reject;
+            reader.readAsArrayBuffer(file);
+        });
+    }
+
+    function toBase64(str) { return btoa(unescape(encodeURIComponent(str))); }
+    function fromBase64(b64) { return decodeURIComponent(escape(atob(b64))); }
+
+    // Load cases from GitHub
+    async function loadCasesFromGitHub() {
+        try {
+            const data = await ghGetContents(JSON_PATH);
+            if (!data || !data.content) {
+                allCases = [];
+                return [];
+            }
+            const content = fromBase64(data.content);
+            const casesArr = JSON.parse(content);
+            allCases = Array.isArray(casesArr) ? casesArr : [];
+            return allCases;
+        } catch (err) {
+            console.error("Load error:", err);
+            allCases = [];
+            return [];
+        }
+    }
+
+    // Save cases array to GitHub
+    async function saveCasesToGitHub(casesArray, commitMsg = "Update cases") {
+        const existing = await ghGetContents(JSON_PATH);
+        const sha = existing ? existing.sha : null;
+        const contentBase64 = toBase64(JSON.stringify(casesArray, null, 2));
+        await ghPutContents(JSON_PATH, contentBase64, commitMsg, sha);
+        allCases = casesArray;
+    }
+
+    function isCitationUnique(citation, excludeId = null) {
+        const lower = citation.trim().toLowerCase();
+        return !allCases.some(c => c.citation.toLowerCase() === lower && (excludeId === null || c.id !== excludeId));
+    }
+
+    // Render existing cases list
+    async function renderCasesList() {
+        const container = document.getElementById('casesListContainer');
+        if (!container) return;
+        if (!allCases.length) {
+            container.innerHTML = `<div class="empty-state"><i class="fas fa-folder-open"></i> No cases found. Add your first case above.</div>`;
+            return;
+        }
+        let html = '';
+        for (const c of allCases) {
+            const displayReport = c.lawReport === "Other" && c.customReport ? c.customReport : c.lawReport;
+            html += `
+                <div class="case-item" data-id="${c.id}">
+                    <div class="case-info">
+                        <div><span class="case-citation">${escapeHtml(c.citation)}</span><span class="case-report">${escapeHtml(displayReport)}</span></div>
+                        <div class="case-title">${escapeHtml(c.title)}</div>
+                        <div style="font-size:0.65rem; color:#7e8aa8;">PDF: ${c.pdfFile}</div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="edit-btn" onclick="startEditCase(${c.id})" title="Edit"><i class="fas fa-edit"></i></button>
+                        <button class="delete-btn" onclick="confirmDelete(${c.id})" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                    </div>
+                </div>
+            `;
+        }
+        container.innerHTML = html;
+    }
+
+    // Edit case: populate form
+    window.startEditCase = function(id) {
+        const caseItem = allCases.find(c => c.id === id);
+        if (!caseItem) return;
+        document.getElementById('citationInput').value = caseItem.citation;
+        document.getElementById('reportSelect').value = caseItem.lawReport === "Other" ? "Other" : caseItem.lawReport;
+        document.getElementById('titleInput').value = caseItem.title;
+        document.getElementById('descInput').value = caseItem.description || '';
+        if (caseItem.lawReport === "Other" && caseItem.customReport) {
+            document.getElementById('customReportGroup').style.display = 'block';
+            document.getElementById('customReportInput').value = caseItem.customReport;
+        } else {
+            document.getElementById('customReportGroup').style.display = 'none';
+            document.getElementById('customReportInput').value = '';
+        }
+        document.getElementById('pdfFileInput').value = '';
+        editingId = id;
+        document.getElementById('formTitle').innerHTML = '<i class="fas fa-edit"></i> Edit Case';
+        document.getElementById('cancelEditBtn').style.display = 'inline-block';
+        document.getElementById('saveCaseBtn').innerHTML = '<i class="fas fa-save"></i> Update Case';
+        document.getElementById('formAlert').innerHTML = `<div class="alert">✏️ Editing: <strong>${escapeHtml(caseItem.citation)}</strong>. Upload new PDF to replace the existing file.</div>`;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    async function confirmDelete(id) {
+        if (!confirm("⚠️ Permanently delete this case? This action cannot be undone.")) return;
+        const caseItem = allCases.find(c => c.id === id);
+        if (!caseItem) return;
+        const newList = allCases.filter(c => c.id !== id);
+        try {
+            await saveCasesToGitHub(newList, `Delete case: ${caseItem.citation}`);
+            await loadCasesFromGitHub();
+            await renderCasesList();
+            showAlert("success", `✅ Deleted "${caseItem.citation}"`);
+            if (editingId === id) resetForm();
+        } catch (err) {
+            showAlert("error", `❌ Delete failed: ${err.message}`);
+        }
+    }
+
+    function resetForm() {
+        document.getElementById('citationInput').value = '';
+        document.getElementById('reportSelect').value = 'All England Law Reports';
+        document.getElementById('titleInput').value = '';
+        document.getElementById('descInput').value = '';
+        document.getElementById('pdfFileInput').value = '';
+        document.getElementById('customReportGroup').style.display = 'none';
+        document.getElementById('customReportInput').value = '';
+        editingId = null;
+        document.getElementById('formTitle').innerHTML = '<i class="fas fa-plus-circle"></i> Add New Case';
+        document.getElementById('cancelEditBtn').style.display = 'none';
+        document.getElementById('saveCaseBtn').innerHTML = '<i class="fas fa-save"></i> Save Case';
+        document.getElementById('formAlert').innerHTML = '';
+    }
+
+    function showAlert(type, message) {
+        const alertDiv = document.getElementById('formAlert');
+        alertDiv.innerHTML = `<div class="alert ${type === 'error' ? 'alert-error' : ''}">${message}</div>`;
+        setTimeout(() => {
+            if (alertDiv.innerHTML === `<div class="alert ${type === 'error' ? 'alert-error' : ''}">${message}</div>`) {
+                alertDiv.innerHTML = '';
+            }
+        }, 4000);
+    }
+
+    // Save case (add or update)
+    async function saveCase() {
+        if (!githubToken) { alert("🔐 Please set your GitHub token first (use Set Token button)."); return; }
+
+        const citation = document.getElementById('citationInput').value.trim();
+        let lawReport = document.getElementById('reportSelect').value;
+        const customReport = document.getElementById('customReportInput').value.trim();
+        const title = document.getElementById('titleInput').value.trim();
+        const description = document.getElementById('descInput').value.trim();
+        const pdfFile = document.getElementById('pdfFileInput').files[0];
+
+        if (!citation) { showAlert("error", "❌ Case citation is required."); return; }
+        if (!title) { showAlert("error", "❌ Case name / title is required."); return; }
+
+        let finalLawReport = lawReport;
+        let finalCustom = null;
+        if (lawReport === "Other") {
+            if (!customReport) { showAlert("error", "Please enter custom law report name."); return; }
+            finalLawReport = "Other";
+            finalCustom = customReport;
+        }
+
+        if (!isCitationUnique(citation, editingId)) {
+            showAlert("error", `⚠️ Citation "${citation}" already exists. Use a unique citation.`);
+            return;
+        }
+
+        let uploadedPdfName = null;
+        if (pdfFile) {
+            if (pdfFile.type !== 'application/pdf') { showAlert("error", "Only PDF files allowed."); return; }
+            const timestamp = Date.now();
+            const safeName = `${timestamp}_${pdfFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+            try {
+                await uploadPDF(pdfFile, safeName);
+                uploadedPdfName = safeName;
+            } catch (err) { showAlert("error", `PDF upload failed: ${err.message}`); return; }
+        }
+
+        try {
+            if (editingId !== null) {
+                // Update existing
+                const index = allCases.findIndex(c => c.id === editingId);
+                if (index !== -1) {
+                    const updated = { ...allCases[index], citation, lawReport: finalLawReport, title, description };
+                    if (finalLawReport === "Other") updated.customReport = finalCustom;
+                    else delete updated.customReport;
+                    if (uploadedPdfName) updated.pdfFile = uploadedPdfName;
+                    allCases[index] = updated;
+                    await saveCasesToGitHub(allCases, `Update case: ${citation}`);
+                    await loadCasesFromGitHub();
+                    await renderCasesList();
+                    showAlert("success", `✅ Case "${citation}" updated successfully.`);
+                    resetForm();
+                }
+            } else {
+                // Add new case: PDF mandatory
+                if (!uploadedPdfName) { showAlert("error", "Please select a PDF file for the new case."); return; }
+                const newId = allCases.length ? Math.max(...allCases.map(c => c.id)) + 1 : 1;
+                const newCase = {
+                    id: newId,
+                    citation,
+                    title,
+                    lawReport: finalLawReport,
+                    description: description || "",
+                    pdfFile: uploadedPdfName,
+                    addedDate: Date.now()
+                };
+                if (finalLawReport === "Other") newCase.customReport = finalCustom;
+                const newList = [...allCases, newCase];
+                await saveCasesToGitHub(newList, `Add case: ${citation}`);
+                await loadCasesFromGitHub();
+                await renderCasesList();
+                showAlert("success", `✅ Added case "${citation}" under ${finalLawReport === "Other" ? finalCustom : finalLawReport}.`);
+                resetForm();
+            }
+        } catch (err) {
+            showAlert("error", `Save failed: ${err.message}`);
+        }
+    }
+
+    async function refreshAll() {
+        const refreshBtn = document.getElementById('refreshDataBtn');
+        refreshBtn.disabled = true;
+        refreshBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Syncing...';
+        try {
+            await loadCasesFromGitHub();
+            await renderCasesList();
+            document.getElementById('syncTime').innerHTML = `<i class="far fa-clock"></i> ${new Date().toLocaleTimeString()}`;
+            showAlert("success", "Data synced with GitHub.");
+        } catch (err) {
+            showAlert("error", `Sync error: ${err.message}`);
+        }
+        refreshBtn.disabled = false;
+        refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Sync';
+    }
+
+    // Token management
+    function updateTokenUI() {
+        const has = githubToken && githubToken.length > 15;
+        const badge = document.getElementById('tokenStatusBadge');
+        if (badge) badge.innerHTML = has ? "🔑 Token Active" : "⚠️ No Token";
+    }
+
+    function openTokenModal() {
+        document.getElementById('tokenModal').style.display = 'flex';
+    }
+    function closeTokenModal() { document.getElementById('tokenModal').style.display = 'none'; }
+    function saveToken() {
+        const token = document.getElementById('tokenInput').value.trim();
+        if (token) {
+            githubToken = token;
+            localStorage.setItem("case_gh_token", token);
+            updateTokenUI();
+            closeTokenModal();
+            refreshAll();
+        } else { alert("Please enter a valid token."); }
+    }
+
+    // Show/hide custom report field
+    function toggleCustomReport() {
+        const select = document.getElementById('reportSelect');
+        const customGroup = document.getElementById('customReportGroup');
+        if (select.value === "Other") customGroup.style.display = 'block';
+        else customGroup.style.display = 'none';
+    }
+
+    function escapeHtml(str) { if (!str) return ''; return str.replace(/[&<>]/g, function(m) { if (m === '&') return '&amp;'; if (m === '<') return '&lt;'; if (m === '>') return '&gt;'; return m; }); }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', async () => {
+        githubToken = localStorage.getItem("case_gh_token") || "";
+        updateTokenUI();
+        await loadCasesFromGitHub();
+        await renderCasesList();
+
+        document.getElementById('setTokenBtn').addEventListener('click', openTokenModal);
+        document.getElementById('saveTokenConfirm').addEventListener('click', saveToken);
+        document.getElementById('closeTokenModal').addEventListener('click', closeTokenModal);
+        document.getElementById('refreshDataBtn').addEventListener('click', refreshAll);
+        document.getElementById('saveCaseBtn').addEventListener('click', saveCase);
+        document.getElementById('cancelEditBtn').addEventListener('click', resetForm);
+        document.getElementById('reportSelect').addEventListener('change', toggleCustomReport);
+        window.addEventListener('click', (e) => { if (e.target === document.getElementById('tokenModal')) closeTokenModal(); });
+    });
+</script>
+</body>
+</html>
